@@ -1,0 +1,4 @@
+desc: Find branch(es); check out automatically when only one matches
+usage: cg findout <keyword(s)>
+created: 2026-08-27
+updated: 2026-08-27

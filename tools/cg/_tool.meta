@@ -1,0 +1,5 @@
+desc: Search long branch names and save short aliases for them
+usage: cg <subcommand> [args...]
+tags: git, branch, workflow
+created: 2026-08-27
+updated: 2026-08-27

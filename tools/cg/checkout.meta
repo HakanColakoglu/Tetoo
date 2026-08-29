@@ -1,0 +1,4 @@
+desc: Check out a branch by alias, by result number, or the previous one
+usage: cg checkout <alias> | cg checkout -e <index> | cg checkout -
+created: 2026-08-27
+updated: 2026-08-27
