@@ -1,0 +1,82 @@
+#!/usr/bin/env zsh
+# tetoo — a registry for your terminal commands.
+#
+# Keeps shell tools out of .zshrc and in a directory you can list, search,
+# document and edit. Management lives here; execution happens in your shell
+# via share/init.zsh (see lib/runtime.zsh).
+
+emulate -L zsh
+setopt no_unset pipe_fail
+
+# ${0:A} resolves symlinks, so ~/.local/bin/tetoo → the real project checkout.
+TETOO_ROOT="${${0:A}:h:h}"
+export TETOO_ROOT
+
+source "${TETOO_ROOT}/lib/core.zsh"     || { print -u2 "tetoo: cannot load core.zsh"; exit 1 }
+source "${TETOO_ROOT}/lib/registry.zsh" || { print -u2 "tetoo: cannot load registry.zsh"; exit 1 }
+
+usage() {
+  cat <<HELP
+${T_B}tetoo${T_R} ${TETOO_VERSION} — a registry for your terminal commands
+
+${T_B}Registering${T_R}
+  tetoo add <tool> [sub]              register a command (creates a stub)
+  tetoo edit <tool> [sub]             open its implementation in \$EDITOR
+  tetoo remove <tool> [sub]           unregister it
+  tetoo rename <tool> [sub] <new>     rename a tool or a subcommand
+  tetoo alias <tool> <sub> <name>     add a second name for a subcommand
+
+${T_B}Finding out what you have${T_R}
+  tetoo list [tool]                   list tools, or one tool's subcommands
+  tetoo search <pattern>              search names, descriptions and code
+  tetoo explain <tool> [sub]          what it does, plus its metadata
+  tetoo show <tool> [sub]             print the implementation
+  tetoo path <tool> [sub]             print the implementation's file path
+
+${T_B}Documenting${T_R}
+  tetoo describe -k '<tool> [sub]' -v '<description>'
+                                      also: -u '<usage>'  -t '<tags>'
+
+${T_B}Housekeeping${T_R}
+  tetoo run <tool> [sub] [args...]    run without shell integration (subshell)
+  tetoo reload                        re-load tools into the current shell
+  tetoo doctor                        check the installation
+  tetoo version
+
+${T_D}Keys may be quoted or split: 'cg find' and cg find are the same thing.${T_R}
+HELP
+}
+
+(( $# )) || { usage; exit 0 }
+
+cmd="$1"; shift
+
+case "$cmd" in
+  add)                 cmd_add "$@" ;;
+  edit)                cmd_edit "$@" ;;
+  remove|rm|unset)     cmd_remove "$@" ;;
+  alias)               cmd_alias "$@" ;;
+  rename|mv)           cmd_rename "$@" ;;
+  list|ls)             cmd_list "$@" ;;
+  search|find|grep)    cmd_search "$@" ;;
+  describe|desc)       cmd_describe "$@" ;;
+  explain)             cmd_explain "$@" ;;
+  show|cat)            cmd_show "$@" ;;
+  path|which)          cmd_path "$@" ;;
+  run|exec)            cmd_run "$@" ;;
+  doctor)              cmd_doctor "$@" ;;
+  version|--version)   print -- "tetoo ${TETOO_VERSION}" ;;
+  help|-h|--help)      usage ;;
+  reload)
+    # `reload` must run inside the interactive shell to have any effect. The
+    # shell function in lib/runtime.zsh intercepts it; reaching here means
+    # tetoo was invoked as a plain binary.
+    die "reload only works with shell integration loaded — add 'source ${TETOO_HOME}/init.zsh' to your .zshrc, or start a new shell"
+    ;;
+  *)
+    print -u2 -- "${T_RD}tetoo:${T_R} unknown command '${cmd}'"
+    print -u2 --
+    usage >&2
+    exit 1
+    ;;
+esac

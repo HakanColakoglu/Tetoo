@@ -1,0 +1,4 @@
+desc: Save a short alias for a branch name
+usage: cg set <branch> <alias> | cg set -e <index> <alias>
+created: 2026-08-27
+updated: 2026-08-27
